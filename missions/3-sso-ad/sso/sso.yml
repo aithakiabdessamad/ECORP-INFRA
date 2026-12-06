@@ -1,0 +1,40 @@
+# Surcouche SSO du stack ecorp (mission 3). Deployer TOUJOURS avec :
+#   docker stack deploy -c ~/compose.yml -c ~/sso/sso.yml ecorp   (via ~/sso/deploy.sh)
+version: "3.8"
+services:
+  vaultwarden:
+    environment:
+      - DOMAIN=https://10.2.0.21:8081
+      - 'ROCKET_TLS={certs="/data/ssl/cert.pem",key="/data/ssl/key.pem"}'
+      - SSO_ENABLED=true
+      - SSO_AUTHORITY=http://10.2.0.21:5556/dex
+      - SSO_CLIENT_ID=vaultwarden
+      - SSO_CLIENT_SECRET=${VW_SSO_SECRET}
+      - SSO_SIGNUPS_MATCH_EMAIL=true
+    deploy:
+      placement:
+        constraints: [node.hostname == grp2-app02]
+  orangehrm-db:
+    deploy:
+      placement:
+        constraints: [node.hostname == grp2-app02]
+  orangehrm:
+    environment:
+      - LDAPTLS_REQCERT=never
+    deploy:
+      placement:
+        constraints: [node.hostname == grp2-app02]
+  dex:
+    image: dexidp/dex:v2.45.1
+    command: ["dex", "serve", "/etc/dex/config.yaml"]
+    environment:
+      - LDAP_BIND_PW=${LDAP_BIND_PW}
+      - VW_SSO_SECRET=${VW_SSO_SECRET}
+    volumes:
+      - /home/admin-ecorp/sso/dex.yml:/etc/dex/config.yaml:ro
+    ports:
+      - "5556:5556"
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.hostname == grp2-app02]

@@ -1,0 +1,33 @@
+# Dex : fournisseur OpenID Connect relie a l'AD ecorp.local (mission 3)
+# Aucun mot de passe ici : $LDAP_BIND_PW et VW_SSO_SECRET viennent de l'environnement.
+issuer: http://10.2.0.21:5556/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+oauth2:
+  skipApprovalScreen: true
+connectors:
+  - type: ldap
+    id: ad
+    name: ECORP Active Directory
+    config:
+      host: 10.2.0.11:636
+      insecureSkipVerify: true
+      bindDN: svc-ldap@ecorp.local
+      bindPW: $LDAP_BIND_PW
+      usernamePrompt: Identifiant AD
+      userSearch:
+        baseDN: DC=ecorp,DC=local
+        filter: "(&(objectCategory=person)(objectClass=user))"
+        username: sAMAccountName
+        idAttr: sAMAccountName
+        emailAttr: userPrincipalName
+        nameAttr: displayName
+        preferredUsernameAttr: sAMAccountName
+staticClients:
+  - id: vaultwarden
+    name: Vaultwarden ECORP
+    secretEnv: VW_SSO_SECRET
+    redirectURIs:
+      - https://10.2.0.21:8081/identity/connect/oidc-signin

@@ -1,0 +1,11 @@
+# Jamais de secrets dans le dépôt
+*.env
+.env*
+*secret*
+*.key
+*.pem
+*.p12
+*.pfx
+*.ovpn
+id_rsa*
+.mariadb-root
