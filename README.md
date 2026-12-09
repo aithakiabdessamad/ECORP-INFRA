@@ -34,3 +34,5 @@ Autres parties (AD, utilisateurs, VPN + MFA, Nextcloud, Dolibarr) : réalisées 
 ## Sécurité du dépôt
 
 Aucun mot de passe ni secret n'est publié : les scripts demandent les mots de passe à l'exécution ou les génèrent sur la VM. Voir `.gitignore`.
+
+_Dernière mise à jour : 9 décembre 2026._
